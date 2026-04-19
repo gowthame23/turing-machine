@@ -20,6 +20,7 @@ interface MachineState {
   isRunning: boolean;
   halted: boolean;
   message: string;
+  steps: number;
 }
 
 export default function TuringMachine() {
@@ -31,6 +32,7 @@ export default function TuringMachine() {
     isRunning: false,
     halted: false,
     message: '',
+    steps: 0,
   });
   const [animationDelay, setAnimationDelay] = useState(500);
 
@@ -45,6 +47,7 @@ export default function TuringMachine() {
       isRunning: false,
       halted: false,
       message: '',
+      steps: 0,
     });
   };
 
@@ -81,6 +84,7 @@ export default function TuringMachine() {
         halted: true,
         message: '✗ Rejected',
         state: newState,
+        steps: currentMachine.steps + 1,
       };
     }
 
@@ -115,6 +119,7 @@ export default function TuringMachine() {
       isRunning: currentMachine.isRunning,
       halted: isHalted,
       message: newMessage,
+      steps: currentMachine.steps + 1,
     };
   };
 
@@ -186,11 +191,19 @@ export default function TuringMachine() {
         {/* State Display */}
         {machine.tape.length > 0 && (
           <>
-            {/* Current State */}
-            <div className="mb-6 p-4 bg-slate-100 rounded-lg">
-              <div className="text-sm text-slate-600 mb-1">Current State</div>
-              <div className="text-2xl font-mono font-bold text-slate-900">
-                {machine.state}
+            {/* Current State and Steps */}
+            <div className="mb-6 grid grid-cols-2 gap-4">
+              <div className="p-4 bg-slate-100 rounded-lg">
+                <div className="text-sm text-slate-600 mb-1">Current State</div>
+                <div className="text-2xl font-mono font-bold text-slate-900">
+                  {machine.state}
+                </div>
+              </div>
+              <div className="p-4 bg-blue-100 rounded-lg">
+                <div className="text-sm text-blue-600 mb-1">Steps Executed</div>
+                <div className="text-2xl font-mono font-bold text-blue-900">
+                  {machine.steps}
+                </div>
               </div>
             </div>
 
