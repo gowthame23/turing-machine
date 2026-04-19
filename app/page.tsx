@@ -2,19 +2,15 @@
 
 import { useState, useEffect } from 'react';
 
-// Turing Machine transitions
-// Format: [state, symbol] -> [new_state, new_symbol, direction]
-const transitions: Record<string, Record<string, [string, string, 'L' | 'R']>> = {
-  q0: {
-    '0': ['q0', '0', 'R'],
-    '1': ['q1', '1', 'R'],
-    '_': ['q_accept', '_', 'R'],
-  },
-  q1: {
-    '0': ['q1', '0', 'R'],
-    '1': ['q0', '1', 'R'],
-    '_': ['q_reject', '_', 'R'],
-  },
+// Turing Machine transitions for language 0*1*
+// Format: "state,symbol" -> [new_state, new_symbol, direction]
+const transitions: Record<string, [string, string, 'L' | 'R']> = {
+  'q0,0': ['q0', '0', 'R'],
+  'q0,1': ['q1', '1', 'R'],
+  'q0,_': ['q_accept', '_', 'R'],
+  'q1,1': ['q1', '1', 'R'],
+  'q1,_': ['q_accept', '_', 'R'],
+  'q1,0': ['q_reject', '0', 'R'],
 };
 
 interface MachineState {
@@ -62,9 +58,10 @@ export default function TuringMachine() {
     }
 
     const currentSymbol = tape[head] || '_';
+    const key = `${state},${currentSymbol}`;
 
     // Check if transition exists
-    if (!transitions[state] || !transitions[state][currentSymbol]) {
+    if (!transitions[key]) {
       const isAccepting = state === 'q_accept';
       return {
         ...currentMachine,
@@ -75,7 +72,17 @@ export default function TuringMachine() {
       };
     }
 
-    const [newState, newSymbol, direction] = transitions[state][currentSymbol];
+    const [newState, newSymbol, direction] = transitions[key];
+
+    // Handle reject state immediately
+    if (newState === 'q_reject') {
+      return {
+        ...currentMachine,
+        halted: true,
+        message: '✗ Rejected',
+        state: newState,
+      };
+    }
 
     // Update tape
     const newTape = [...tape];
@@ -93,14 +100,11 @@ export default function TuringMachine() {
       newHead = 0;
     }
 
-    // Check if reached accept/reject state
+    // Check if reached accept state
     let newMessage = '';
     let isHalted = false;
     if (newState === 'q_accept') {
       newMessage = '✓ Accepted';
-      isHalted = true;
-    } else if (newState === 'q_reject') {
-      newMessage = '✗ Rejected';
       isHalted = true;
     }
 
@@ -148,6 +152,9 @@ export default function TuringMachine() {
         <h1 className="text-4xl font-bold text-center text-slate-900 mb-2">
           Turing Machine Simulator
         </h1>
+        <h4 className="text-center text-slate-600 font-semibold mb-2">
+          Language: 0*1*
+        </h4>
         <p className="text-center text-slate-600 mb-8">
           Watch the machine process your input step by step
         </p>
